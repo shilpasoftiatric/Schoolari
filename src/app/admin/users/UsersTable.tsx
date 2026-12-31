@@ -26,6 +26,7 @@ import Swal from "@/lib/swal";
 import { toast } from "sonner";
 
 const PLAN_NAMES: Record<string, string> = {
+  ...(process.env.NEXT_PUBLIC_STRIPE_PRICE_SIDEKICK ? { [process.env.NEXT_PUBLIC_STRIPE_PRICE_SIDEKICK]: "Sidekick" } : {}),
   [process.env.NEXT_PUBLIC_STRIPE_PRICE_STARTER || ""]: "Starter",
   [process.env.NEXT_PUBLIC_STRIPE_PRICE_SCHOLAR || ""]: "Scholar",
   [process.env.NEXT_PUBLIC_STRIPE_PRICE_ELITE || ""]: "Elite",

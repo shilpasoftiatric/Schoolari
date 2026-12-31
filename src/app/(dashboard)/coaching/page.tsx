@@ -20,6 +20,7 @@ export default async function CoachingPage() {
       <LockedFeaturePage
         featureName="1-on-1 College Coach & Advisory"
         requiredPlan="elite"
+        currentPlan={plan}
         description="Get direct 1-on-1 access to expert college admissions coaches, live strategy sessions, and unlimited 2-way messaging — exclusively available on the Elite plan."
       />
     );

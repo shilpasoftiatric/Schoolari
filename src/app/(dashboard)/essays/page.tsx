@@ -22,6 +22,7 @@ export default async function EssaysDashboardPage() {
       <LockedFeaturePage
         featureName="AI Essay Workspace"
         requiredPlan="scholar"
+        currentPlan={plan}
         description="Write, brainstorm, and perfect your scholarship essays and job cover letters with our AI-powered workspace — available on the Scholar plan."
       />
     );

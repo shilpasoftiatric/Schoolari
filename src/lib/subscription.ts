@@ -5,7 +5,7 @@
 // ─────────────────────────────────────────────────────────────
 
 // Plan tiers
-export type SubscriptionPlan = "starter" | "scholar" | "elite" | null;
+export type SubscriptionPlan = "sidekick" | "starter" | "scholar" | "elite" | null;
 
 // Feature IDs
 export type SubscriptionFeature =
@@ -19,16 +19,18 @@ export type SubscriptionFeature =
   | "jobs"
   | "income"
   | "coaching"
-  | "messages";
+  | "messages"
+  | "ai";
 
 // Feature-to-plan access map
 const featureAccessMap: Record<SubscriptionFeature, SubscriptionPlan[]> = {
-  dashboard:    ["starter", "scholar", "elite"],
-  scholarships: ["starter", "scholar", "elite"],
+  dashboard:    ["sidekick", "starter", "scholar", "elite"],
+  scholarships: ["sidekick", "starter", "scholar", "elite"],
   colleges:     ["starter", "scholar", "elite"],
   documents:    ["starter", "scholar", "elite"],
-  tracker:      ["starter", "scholar", "elite"],
+  tracker:      ["sidekick", "starter", "scholar", "elite"],
   essays:       ["starter", "scholar", "elite"],
+  ai:           ["starter", "scholar", "elite"],
   resume:       ["scholar", "elite"],
   jobs:         ["scholar", "elite"],
   income:       ["scholar", "elite"],
@@ -41,6 +43,15 @@ export const PLAN_INFO: Record<
   NonNullable<SubscriptionPlan>,
   { label: string; price: string; features: string[] }
 > = {
+  sidekick: {
+    label: "Sidekick",
+    price: "$10/mo",
+    features: [
+      "Save Scholarships",
+      "Scholarship Tracker",
+      "Deadline Reminders",
+    ],
+  },
   starter: {
     label: "Starter",
     price: "$29/mo",
@@ -80,6 +91,12 @@ export const PLAN_INFO: Record<
 // Map price IDs to plan tiers (uses NEXT_PUBLIC_ vars — safe on client)
 export function getPlanFromPriceId(priceId: string | null | undefined): SubscriptionPlan {
   if (!priceId) return null;
+  if (
+    process.env.NEXT_PUBLIC_STRIPE_PRICE_SIDEKICK &&
+    priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_SIDEKICK
+  ) {
+    return "sidekick";
+  }
   if (priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_STARTER) return "starter";
   if (priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_SCHOLAR) return "scholar";
   if (priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_ELITE)   return "elite";
@@ -119,7 +136,7 @@ export function canAccessFeature(plan: SubscriptionPlan, feature: SubscriptionFe
 
 // Get the minimum plan required for a feature
 export function getMinPlanForFeature(feature: SubscriptionFeature): NonNullable<SubscriptionPlan> {
-  const plans: NonNullable<SubscriptionPlan>[] = ["starter", "scholar", "elite"];
+  const plans: NonNullable<SubscriptionPlan>[] = ["sidekick", "starter", "scholar", "elite"];
   for (const plan of plans) {
     if ((featureAccessMap[feature] as SubscriptionPlan[]).includes(plan)) return plan;
   }

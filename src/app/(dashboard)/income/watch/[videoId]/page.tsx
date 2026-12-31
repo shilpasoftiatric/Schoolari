@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { VideoPlayerClient } from "./VideoPlayerClient";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import { getUserPlan, canAccessFeature } from "@/lib/subscription-server";
+import { LockedFeaturePage } from "@/components/ui/LockedFeaturePage";
 
 export const metadata = {
   title: "Watch Video | Earn While You Learn",
@@ -13,6 +15,18 @@ export default async function WatchVideoPage({
 }: {
   params: Promise<{ videoId: string }>;
 }) {
+  const plan = await getUserPlan();
+  if (!canAccessFeature(plan, "income")) {
+    return (
+      <LockedFeaturePage
+        featureName="Earn While You Learn"
+        requiredPlan="scholar"
+        currentPlan={plan}
+        description="Watch expert videos, build valuable skills, and unlock income opportunities — available on the Scholar plan."
+      />
+    );
+  }
+
   const { videoId } = await params;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();

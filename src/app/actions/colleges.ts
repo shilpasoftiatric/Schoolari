@@ -6,6 +6,7 @@ import crypto from "crypto";
 import { callAI } from "@/lib/ai";
 import twilio from "twilio";
 import { formatPhoneE164 } from "@/lib/phone";
+import { requireFeatureAccess } from "@/lib/subscription-server";
 
 // Helper to get the correct user ID (student's ID if a parent is logged in)
 async function getMasterIdAndAdmin(user: any) {
@@ -24,6 +25,7 @@ async function getMasterIdAndAdmin(user: any) {
 }
 
 export async function getSavedColleges() {
+  await requireFeatureAccess("colleges");
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -42,6 +44,7 @@ export async function getSavedColleges() {
 }
 
 export async function addCollege(collegeName: string, deadline?: string) {
+  await requireFeatureAccess("colleges");
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -68,6 +71,7 @@ export async function addCollege(collegeName: string, deadline?: string) {
 }
 
 export async function updateCollege(id: string, updates: any) {
+  await requireFeatureAccess("colleges");
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -108,6 +112,7 @@ export async function updateCollege(id: string, updates: any) {
 }
 
 export async function deleteCollege(id: string) {
+  await requireFeatureAccess("colleges");
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -142,6 +147,7 @@ function generateProfileHash(profile: any) {
 }
 
 export async function getCollegeRecommendations(forceRefresh = false) {
+  await requireFeatureAccess("colleges");
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
@@ -238,6 +244,7 @@ DO NOT recommend any of these colleges (already saved/applied): [${savedColleges
 }
 
 export async function updateRecommendationStatus(collegeName: string, status: string) {
+  await requireFeatureAccess("colleges");
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
@@ -265,6 +272,7 @@ export async function updateRecommendationStatus(collegeName: string, status: st
 }
 
 export async function saveRecommendationToTracker(recommendationData: any, status: string = "researching") {
+  await requireFeatureAccess("colleges");
   const newCollege = await addCollege(recommendationData.college_name);
 
   const supabase = await createClient();
@@ -286,6 +294,7 @@ export async function saveRecommendationToTracker(recommendationData: any, statu
 }
 
 export async function scheduleCollegeReminder(collegeName: string, dateStr: string, timeStr: string) {
+  await requireFeatureAccess("colleges");
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");

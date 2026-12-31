@@ -488,10 +488,13 @@ export async function proxy(request: NextRequest) {
     }
 
     // Paid & onboarded -> skip onboarding/pricing directly to dashboard
+    // Allow explicit upgrade navigation (?upgrade=true) to view /pricing
+    const isUpgradePricingVisit =
+      pathname.startsWith("/pricing") && request.nextUrl.searchParams.get("upgrade") === "true";
     if (
       hasPaid &&
       familyOnboardingComplete &&
-      (pathname.startsWith("/onboarding") || pathname.startsWith("/pricing"))
+      (pathname.startsWith("/onboarding") || (pathname.startsWith("/pricing") && !isUpgradePricingVisit))
     ) {
       const url = request.nextUrl.clone();
       url.pathname = "/dashboard";

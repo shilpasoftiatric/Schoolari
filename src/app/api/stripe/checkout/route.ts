@@ -31,11 +31,40 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Price ID is required" }, { status: 400 });
     }
 
+    const allowedPriceIds = [
+      process.env.NEXT_PUBLIC_STRIPE_PRICE_SIDEKICK,
+      process.env.NEXT_PUBLIC_STRIPE_PRICE_STARTER,
+      process.env.NEXT_PUBLIC_STRIPE_PRICE_SCHOLAR,
+      process.env.NEXT_PUBLIC_STRIPE_PRICE_ELITE,
+    ].filter(Boolean) as string[];
+
+    if (allowedPriceIds.length > 0 && !allowedPriceIds.includes(priceId)) {
+      return NextResponse.json({ error: "Invalid price ID" }, { status: 400 });
+    }
+
+    const isSidekick = Boolean(
+      process.env.NEXT_PUBLIC_STRIPE_PRICE_SIDEKICK &&
+      priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_SIDEKICK
+    );
+
     // Fetch full dashboard/profile data using data-fetcher (bypasses RLS, resolves linked student/parent)
     const { getStudentDashboardData } = await import("@/services/data-fetcher");
     const dbData = await getStudentDashboardData(user.id);
     const userProfile = dbData.userProfile;
     const masterProfile = dbData.profile;
+
+    // Prevent accidental double-billing if user or linked account already has an active/trialing subscription
+    const isProfileActive = (p: typeof userProfile) =>
+      Boolean(
+        p?.stripe_subscription_id &&
+        (p?.subscription_status === "active" || p?.subscription_status === "trialing")
+      );
+    if (isProfileActive(userProfile) || isProfileActive(masterProfile)) {
+      return NextResponse.json(
+        { error: "You already have an active subscription. Please use the upgrade flow to change plans." },
+        { status: 409 }
+      );
+    }
 
     // Check if the current user profile or linked master profile has had a trial or subscription
     const hasHadTrial = 
@@ -76,7 +105,7 @@ export async function POST(req: NextRequest) {
           quantity: 1,
         },
       ],
-      ...(hasHadTrial ? {} : {
+      ...(hasHadTrial || isSidekick ? {} : {
         subscription_data: {
           trial_period_days: 7,
         }

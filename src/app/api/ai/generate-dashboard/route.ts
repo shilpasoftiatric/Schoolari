@@ -4,6 +4,7 @@ import { callAI } from "@/lib/ai";
 import { isDashboardStateEqual, getTodayDateString, calculateWorkflowStates } from "@/services/task-engine";
 import { getStudentDashboardData } from "@/services/data-fetcher";
 import { MASTER_TASKS } from "@/config/master-tasks";
+import { resolveUserPlan } from "@/lib/subscription";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -374,14 +375,19 @@ Student Profile Summary:
 
 IMPORTANT: Generate only the exact JSON requested.`;
 
-      const responseText = await callAI({
-        systemPrompt: SYSTEM_PROMPT,
-        userPrompt: userPrompt,
-        provider: "openai",
-        jsonMode: true
-      });
+      const plan = resolveUserPlan(profile);
+      if (plan === "sidekick") {
+        generatedJson = getFallbackData(profile);
+      } else {
+        const responseText = await callAI({
+          systemPrompt: SYSTEM_PROMPT,
+          userPrompt: userPrompt,
+          provider: "openai",
+          jsonMode: true
+        });
 
-      generatedJson = JSON.parse(responseText);
+        generatedJson = JSON.parse(responseText);
+      }
     } catch (err: any) {
       console.error("Error fetching from AI:", err.message);
     }

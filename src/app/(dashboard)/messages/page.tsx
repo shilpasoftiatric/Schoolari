@@ -14,6 +14,7 @@ export default async function MessagesPage() {
       <LockedFeaturePage
         featureName="Direct Messaging & Done-With-You Support"
         requiredPlan="elite"
+        currentPlan={plan}
         description="Message your coach directly and get personalized done-with-you support for applications, essays, and more — available on the Elite plan."
       />
     );

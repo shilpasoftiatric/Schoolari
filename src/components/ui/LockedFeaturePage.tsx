@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Lock, CheckCircle2, ArrowRight, Zap, Star, Crown } from "lucide-react";
+import { Lock, CheckCircle2, ArrowRight, Zap, Star, Crown, BookmarkCheck } from "lucide-react";
 import type { SubscriptionPlan } from "@/lib/subscription";
 import { PLAN_INFO } from "@/lib/subscription";
 import { UpgradeFlowModal } from "./UpgradeFlowModal";
@@ -11,15 +11,24 @@ interface LockedFeaturePageProps {
   featureName: string;
   requiredPlan: NonNullable<SubscriptionPlan>;
   description?: string;
+  currentPlan?: SubscriptionPlan;
+  linkToPricing?: boolean;
 }
 
 const PLAN_ICON: Record<NonNullable<SubscriptionPlan>, React.ElementType> = {
+  sidekick: BookmarkCheck,
   starter: Zap,
   scholar: Star,
   elite: Crown,
 };
 
 const PLAN_COLOR: Record<NonNullable<SubscriptionPlan>, { bg: string; text: string; badge: string; button: string }> = {
+  sidekick: {
+    bg: "from-slate-50 to-slate-100",
+    text: "text-slate-600",
+    badge: "bg-slate-200 text-slate-700",
+    button: "from-slate-600 to-slate-700",
+  },
   starter: {
     bg: "from-blue-50 to-indigo-50",
     text: "text-blue-600",
@@ -44,11 +53,14 @@ export function LockedFeaturePage({
   featureName,
   requiredPlan,
   description,
+  currentPlan,
+  linkToPricing,
 }: LockedFeaturePageProps) {
   const planInfo = PLAN_INFO[requiredPlan];
   const color = PLAN_COLOR[requiredPlan];
   const PlanIcon = PLAN_ICON[requiredPlan];
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const shouldLinkToPricing = Boolean(linkToPricing || currentPlan === "sidekick");
 
   return (
     <>
@@ -101,13 +113,23 @@ export function LockedFeaturePage({
 
         {/* CTA Buttons */}
         <div className="flex flex-col gap-3">
-          <button
-            onClick={() => setIsModalOpen(true)}
-            className={`flex items-center justify-center gap-2 bg-gradient-to-r ${color.button} text-white font-bold py-3.5 px-8 rounded-xl shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5 w-full text-base`}
-          >
-            <ArrowRight className="w-5 h-5" />
-            Upgrade to {planInfo.label} — {planInfo.price}
-          </button>
+          {shouldLinkToPricing ? (
+            <Link
+              href="/pricing?upgrade=true"
+              className={`flex items-center justify-center gap-2 bg-gradient-to-r ${color.button} text-white font-bold py-3.5 px-8 rounded-xl shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5 w-full text-base`}
+            >
+              <ArrowRight className="w-5 h-5" />
+              Upgrade
+            </Link>
+          ) : (
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className={`flex items-center justify-center gap-2 bg-gradient-to-r ${color.button} text-white font-bold py-3.5 px-8 rounded-xl shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5 w-full text-base`}
+            >
+              <ArrowRight className="w-5 h-5" />
+              Upgrade to {planInfo.label} — {planInfo.price}
+            </button>
+          )}
           <Link
             href="/dashboard"
             className="text-sm text-center text-slate-400 hover:text-slate-600 transition-colors font-medium py-2"
@@ -117,12 +139,14 @@ export function LockedFeaturePage({
         </div>
       </div>
     </div>
-    <UpgradeFlowModal 
-      isOpen={isModalOpen}
-      onClose={() => setIsModalOpen(false)}
-      targetPlan={requiredPlan}
-      featureName={featureName}
-    />
+    {!shouldLinkToPricing && (
+      <UpgradeFlowModal 
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        targetPlan={requiredPlan}
+        featureName={featureName}
+      />
+    )}
     </>
   );
 }

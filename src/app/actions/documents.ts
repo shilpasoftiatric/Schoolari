@@ -2,6 +2,7 @@
 
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { requireFeatureAccess } from "@/lib/subscription-server";
 
 // Detect if AWS credentials are configured
 const hasAWSCredentials = () =>
@@ -34,6 +35,7 @@ async function uploadToS3(buffer: Buffer, filePath: string, contentType: string)
 }
 
 export async function uploadDocumentAction(formData: FormData) {
+  await requireFeatureAccess("documents");
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -103,6 +105,7 @@ export async function uploadDocumentAction(formData: FormData) {
 }
 
 export async function deleteDocument(id: string, fileUrl: string) {
+  await requireFeatureAccess("documents");
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -155,6 +158,7 @@ export async function deleteDocument(id: string, fileUrl: string) {
 }
 
 export async function renameDocumentAction(id: string, newName: string) {
+  await requireFeatureAccess("documents");
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
@@ -180,6 +184,7 @@ export async function renameDocumentAction(id: string, newName: string) {
 }
 
 export async function replaceDocumentAction(formData: FormData) {
+  await requireFeatureAccess("documents");
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");

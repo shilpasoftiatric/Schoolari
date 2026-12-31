@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CreditCard, CheckCircle2, Zap, Star, Crown, ArrowRight, AlertCircle, Calendar, BadgeCheck } from "lucide-react";
+import { CreditCard, CheckCircle2, Zap, Star, Crown, ArrowRight, AlertCircle, Calendar, BadgeCheck, BookmarkCheck } from "lucide-react";
 import { UpgradeFlowModal } from "@/components/ui/UpgradeFlowModal";
 import type { SubscriptionPlan } from "@/lib/subscription";
 import { PLAN_INFO } from "@/lib/subscription";
@@ -15,6 +15,7 @@ interface SubscriptionCardProps {
 }
 
 const PLAN_ICON: Record<NonNullable<SubscriptionPlan>, React.ElementType> = {
+  sidekick: BookmarkCheck,
   starter: Zap,
   scholar: Star,
   elite: Crown,
@@ -24,6 +25,13 @@ const PLAN_COLOR: Record<
   NonNullable<SubscriptionPlan>,
   { gradient: string; text: string; badge: string; button: string; ring: string }
 > = {
+  sidekick: {
+    gradient: "from-slate-50 to-slate-100",
+    text: "text-slate-700",
+    badge: "bg-slate-200 text-slate-700",
+    button: "from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 shadow-slate-200",
+    ring: "ring-slate-200",
+  },
   starter: {
     gradient: "from-blue-50 to-indigo-50",
     text: "text-blue-700",
@@ -48,12 +56,14 @@ const PLAN_COLOR: Record<
 };
 
 const UPGRADES: Record<NonNullable<SubscriptionPlan>, NonNullable<SubscriptionPlan>[]> = {
+  sidekick: ["starter", "scholar", "elite"],
   starter: ["scholar", "elite"],
   scholar: ["elite"],
   elite: [],
 };
 
 const PRICE_ID_MAP: Record<NonNullable<SubscriptionPlan>, string> = {
+  sidekick: process.env.NEXT_PUBLIC_STRIPE_PRICE_SIDEKICK || "",
   starter: process.env.NEXT_PUBLIC_STRIPE_PRICE_STARTER || "",
   scholar: process.env.NEXT_PUBLIC_STRIPE_PRICE_SCHOLAR || "",
   elite: process.env.NEXT_PUBLIC_STRIPE_PRICE_ELITE || "",
