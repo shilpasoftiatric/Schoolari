@@ -94,7 +94,10 @@ function getProxyAdminClient() {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const hostname = request.headers.get("host") || "";
-  const isLocalSubdomain = hostname.startsWith("admin.localhost") || hostname.startsWith("members.localhost");
+  const isLocalSubdomain =
+    hostname.startsWith("admin.localhost") ||
+    hostname.startsWith("members.localhost") ||
+    hostname.startsWith("scholarships.localhost");
   const isLocalhost = (hostname.includes("localhost") || hostname.includes("127.0.0.1") || hostname.includes("192.168.")) && !isLocalSubdomain;
 
   // ── 1. Subdomain & Hostname Routing ──────────────────────────────────────────
@@ -108,6 +111,48 @@ export async function proxy(request: NextRequest) {
       hostname.startsWith("members.schoolari.com") ||
       hostname.startsWith("members.schoolari.vercel.app") ||
       hostname.startsWith("members.localhost");
+
+    const isScholarshipsDomain =
+      hostname.startsWith("scholarships.schoolari.com") ||
+      hostname.startsWith("scholarships.schoolari.vercel.app") ||
+      hostname.startsWith("scholarships.localhost");
+
+    if (isScholarshipsDomain) {
+      if (pathname === "/") {
+        const url = request.nextUrl.clone();
+        url.pathname = "/scholarship-search";
+        return NextResponse.rewrite(url);
+      }
+
+      if (pathname.startsWith("/admin")) {
+        const url = request.nextUrl.clone();
+        url.hostname = isLocalSubdomain ? "admin.localhost" : "admin.schoolari.com";
+        if (isLocalSubdomain) {
+          url.port = request.nextUrl.port || "3000";
+          url.protocol = request.nextUrl.protocol || "http:";
+        } else {
+          url.port = "";
+          url.protocol = "https:";
+        }
+        if (pathname === "/admin") {
+          url.pathname = "/admin/login";
+        }
+        return NextResponse.redirect(url);
+      }
+
+      if (pathname !== "/scholarship-search") {
+        const url = request.nextUrl.clone();
+        url.hostname = isLocalSubdomain ? "members.localhost" : "members.schoolari.com";
+        if (isLocalSubdomain) {
+          url.port = request.nextUrl.port || "3000";
+          url.protocol = request.nextUrl.protocol || "http:";
+        } else {
+          url.port = "";
+          url.protocol = "https:";
+        }
+        return NextResponse.redirect(url);
+      }
+    }
 
     if (isAdminDomain) {
       if (pathname === "/" || pathname === "/admin") {

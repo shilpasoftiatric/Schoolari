@@ -27,3 +27,13 @@ export function getAdminUrl(): string {
   }
   return "http://admin.localhost:3000";
 }
+
+export function getScholarshipsUrl(): string {
+  if (process.env.NEXT_PUBLIC_SCHOLARSHIPS_URL) {
+    return process.env.NEXT_PUBLIC_SCHOLARSHIPS_URL;
+  }
+  if (process.env.NODE_ENV === "production") {
+    return "https://scholarships.schoolari.com";
+  }
+  return "http://scholarships.localhost:3000";
+}
