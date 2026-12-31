@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { X, Zap, Lock, ArrowRight, CheckCircle2, Star, Crown } from "lucide-react";
+import { X, Zap, Lock, ArrowRight, CheckCircle2, Star, Crown, BookmarkCheck } from "lucide-react";
 import Link from "next/link";
 import type { SubscriptionPlan } from "@/lib/subscription";
 import { PLAN_INFO } from "@/lib/subscription";
@@ -15,12 +15,19 @@ interface UpgradeModalProps {
 }
 
 const PLAN_ICON: Record<NonNullable<SubscriptionPlan>, React.ElementType> = {
+  sidekick: BookmarkCheck,
   starter: Zap,
   scholar: Star,
   elite: Crown,
 };
 
 const PLAN_COLOR: Record<NonNullable<SubscriptionPlan>, { bg: string; ring: string; text: string; badge: string }> = {
+  sidekick: {
+    bg: "from-slate-600 to-slate-700",
+    ring: "ring-slate-200",
+    text: "text-slate-600",
+    badge: "bg-slate-200 text-slate-700",
+  },
   starter: {
     bg: "from-blue-600 to-indigo-600",
     ring: "ring-blue-200",

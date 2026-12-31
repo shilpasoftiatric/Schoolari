@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { EssayWorkspace } from "./EssayWorkspace";
 import { getAiDisclaimerStatus } from "@/app/actions/ai-disclaimer";
 import { AIDisclaimerModal } from "@/components/ui/AIDisclaimerModal";
+import { getUserPlan, canAccessFeature } from "@/lib/subscription-server";
+import { LockedFeaturePage } from "@/components/ui/LockedFeaturePage";
 
 export const metadata = {
   title: "Essay Editor",
@@ -11,6 +13,18 @@ export const metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function EssayEditorPage({ params }: { params: Promise<{ id: string }> }) {
+  const plan = await getUserPlan();
+  if (!canAccessFeature(plan, "essays")) {
+    return (
+      <LockedFeaturePage
+        featureName="AI Essay Workspace"
+        requiredPlan="starter"
+        currentPlan={plan}
+        description="Brainstorm, draft, and review essays with AI guidance — available on Starter and higher plans."
+      />
+    );
+  }
+
   const { id } = await params;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();

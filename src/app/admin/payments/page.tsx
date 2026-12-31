@@ -13,6 +13,7 @@ function getStripe() {
 
 // Map Stripe Price ID → friendly plan name
 const PLAN_NAMES: Record<string, string> = {
+  ...(process.env.NEXT_PUBLIC_STRIPE_PRICE_SIDEKICK ? { [process.env.NEXT_PUBLIC_STRIPE_PRICE_SIDEKICK]: "Sidekick ($10/mo)" } : {}),
   [process.env.NEXT_PUBLIC_STRIPE_PRICE_STARTER || ""]: "Starter ($29/mo)",
   [process.env.NEXT_PUBLIC_STRIPE_PRICE_SCHOLAR || ""]: "Scholar ($49/mo)",
   [process.env.NEXT_PUBLIC_STRIPE_PRICE_ELITE || ""]: "Elite ($99/mo)",
@@ -25,6 +26,7 @@ function getFriendlyPlanName(priceId: string | null | undefined): string {
   if (plan === "elite") return "Elite ($99/mo)";
   if (plan === "scholar") return "Scholar ($49/mo)";
   if (plan === "starter") return "Starter ($29/mo)";
+  if (plan === "sidekick") return "Sidekick ($10/mo)";
   return "Custom Plan";
 }
 
@@ -183,6 +185,7 @@ export default async function AdminPaymentsPage() {
     .reduce((sum, c) => sum + c.amount, 0);
 
   const availablePlans = [
+    { priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_SIDEKICK || "", name: "Sidekick ($10/mo)" },
     { priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_STARTER || "", name: "Starter ($29/mo)" },
     { priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_SCHOLAR || "", name: "Scholar ($49/mo)" },
     { priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ELITE || "", name: "Elite ($99/mo)" },

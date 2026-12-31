@@ -2,11 +2,17 @@ export const dynamic = 'force-dynamic';
 import { Suspense } from "react";
 import PricingClient from "./PricingClient";
 import { createClient } from "@/lib/supabase/server";
+import { resolveUserPlan, type SubscriptionPlan } from "@/lib/subscription";
 
-async function getPricingData(): Promise<{ hasHadTrial: boolean; isAlreadyDiscountUser: boolean }> {
+async function getPricingData(): Promise<{
+  hasHadTrial: boolean;
+  isAlreadyDiscountUser: boolean;
+  currentPlan: SubscriptionPlan;
+  hasActiveSubscription: boolean;
+}> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { hasHadTrial: false, isAlreadyDiscountUser: false };
+  if (!user) return { hasHadTrial: false, isAlreadyDiscountUser: false, currentPlan: null, hasActiveSubscription: false };
 
   const { getStudentDashboardData } = await import("@/services/data-fetcher");
   const dbData = await getStudentDashboardData(user.id);
@@ -29,16 +35,27 @@ async function getPricingData(): Promise<{ hasHadTrial: boolean; isAlreadyDiscou
   );
 
   const isAlreadyDiscountUser = Boolean(userProfile?.is_discount_user || masterProfile?.is_discount_user);
+  const currentPlan = resolveUserPlan(userProfile) || resolveUserPlan(masterProfile);
+  const status = userProfile?.subscription_status || masterProfile?.subscription_status;
+  const hasActiveSubscription = Boolean(
+    (userProfile?.stripe_subscription_id || masterProfile?.stripe_subscription_id) &&
+    (status === "active" || status === "trialing")
+  );
 
-  return { hasHadTrial, isAlreadyDiscountUser };
+  return { hasHadTrial, isAlreadyDiscountUser, currentPlan, hasActiveSubscription };
 }
 
 export default async function PricingPage() {
-  const { hasHadTrial, isAlreadyDiscountUser } = await getPricingData();
+  const { hasHadTrial, isAlreadyDiscountUser, currentPlan, hasActiveSubscription } = await getPricingData();
 
   return (
     <Suspense fallback={<div className="flex items-center justify-center p-8 text-slate-500">Loading pricing options...</div>}>
-      <PricingClient hasHadTrial={hasHadTrial} isAlreadyDiscountUser={isAlreadyDiscountUser} />
+      <PricingClient
+        hasHadTrial={hasHadTrial}
+        isAlreadyDiscountUser={isAlreadyDiscountUser}
+        currentPlan={currentPlan}
+        hasActiveSubscription={hasActiveSubscription}
+      />
     </Suspense>
   );
 }

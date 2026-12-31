@@ -230,6 +230,9 @@ export async function enforceAiLimit(feature: AIFeature, targetUserId?: string):
     .maybeSingle();
 
   const isDiscountUser = Boolean(userProfile?.is_discount_user);
+  if (!isDiscountUser && subInfo?.plan === "sidekick") {
+    throw new Error("AI features are not included in the Sidekick plan. Upgrade to Starter or higher to unlock AI.");
+  }
   const plan = isDiscountUser ? "discount" : (subInfo?.plan || "starter");
 
   // 2. Get global limits for this plan
@@ -454,6 +457,15 @@ export async function checkDocumentCreationLimit(
       .maybeSingle();
 
     const isDiscountUser = Boolean(userProfile?.is_discount_user);
+    if (!isDiscountUser && subInfo?.plan === "sidekick") {
+      return {
+        canCreate: false,
+        used: 0,
+        limit: 0,
+        resetDate: cycleInfo.resetDateFormatted,
+        error: "AI document creation is not included in the Sidekick plan. Upgrade to unlock.",
+      };
+    }
     const plan = isDiscountUser ? "discount" : (subInfo?.plan || "starter");
 
     let limitsData: any = null;
@@ -561,6 +573,19 @@ export async function getUserAiUsage(targetUserId?: string): Promise<AIUsageData
     .maybeSingle();
 
   const isDiscountUser = Boolean(userProfile?.is_discount_user);
+  if (!isDiscountUser && subInfo?.plan === "sidekick") {
+    return {
+      plan: "sidekick",
+      ask_ai: { used: 0, limit: 0 },
+      essay: { used: 0, limit: 0 },
+      resume: { used: 0, limit: 0 },
+      cover_letter: { used: 0, limit: 0 },
+      estimated_cost_usd: 0,
+      monthly_budget_cap_usd: 0,
+      last_limit_reason: "Not included in Sidekick plan",
+      resetDate: cycleInfo.resetDateFormatted,
+    };
+  }
   const plan = isDiscountUser ? "discount" : (subInfo?.plan || "starter");
 
   let limitsData: any = null;

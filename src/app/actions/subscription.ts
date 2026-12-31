@@ -8,6 +8,13 @@ import type { SubscriptionPlan } from "@/lib/subscription-server";
 import { sendTrialCancelledEmail } from "@/lib/email";
 import { mirrorStripeSubscription } from "@/lib/stripe-mirror";
 
+const PLAN_RANK: Record<NonNullable<SubscriptionPlan>, number> = {
+  sidekick: 1,
+  starter: 2,
+  scholar: 3,
+  elite: 4,
+};
+
 function getStripe() {
   if (!process.env.STRIPE_SECRET_KEY) throw new Error("Missing STRIPE_SECRET_KEY");
   return new Stripe(process.env.STRIPE_SECRET_KEY, {
@@ -37,6 +44,9 @@ export async function upgradeSubscriptionPlan(newPriceId: string) {
 
   if (!newPlan) throw new Error("Invalid plan selected.");
   if (currentPlan === newPlan) throw new Error("You are already on this plan.");
+  if (currentPlan && PLAN_RANK[newPlan] < PLAN_RANK[currentPlan]) {
+    throw new Error("Please contact support to downgrade your plan.");
+  }
 
   // If user does not have an active Stripe subscription (e.g. discount code user upgrading to a paid plan)
   if (!profile.stripe_subscription_id) {
@@ -173,7 +183,11 @@ export async function getUpgradePreview(targetPriceId: string) {
   if (!profile?.stripe_subscription_id || !profile?.stripe_customer_id) {
     // Discount users or users without an active Stripe subscription are purchasing a new paid plan
     const targetPlan = getPlanFromPriceId(targetPriceId);
-    const amountInCents = targetPlan === "elite" ? 9900 : targetPlan === "scholar" ? 4900 : 2900;
+    const amountInCents =
+      targetPlan === "elite" ? 9900 :
+      targetPlan === "scholar" ? 4900 :
+      targetPlan === "sidekick" ? 1000 :
+      2900;
     const nextMonth = new Date();
     nextMonth.setMonth(nextMonth.getMonth() + 1);
 
@@ -242,8 +256,30 @@ export async function scheduleSubscriptionUpgrade(targetPriceId: string) {
     return { error: "No active subscription" };
   }
 
+  const newPlan = getPlanFromPriceId(targetPriceId);
+  if (!targetPriceId || !newPlan) {
+    return { error: "Invalid plan selected." };
+  }
+
+  const dbCurrentPlan = getPlanFromPriceId(profile.stripe_price_id);
+  if (dbCurrentPlan === newPlan) {
+    return { error: "You are already on this plan." };
+  }
+  if (dbCurrentPlan && PLAN_RANK[newPlan] < PLAN_RANK[dbCurrentPlan]) {
+    return { error: "Please contact support to downgrade your plan." };
+  }
+
   const stripe = getStripe();
   const subscription = await stripe.subscriptions.retrieve(profile.stripe_subscription_id);
+
+  // Re-validate against live Stripe subscription price to prevent stale-DB downgrades
+  const liveCurrentPlan = getPlanFromPriceId(subscription.items.data[0]?.price?.id ?? null);
+  if (liveCurrentPlan === newPlan) {
+    return { error: "You are already on this plan." };
+  }
+  if (liveCurrentPlan && PLAN_RANK[newPlan] < PLAN_RANK[liveCurrentPlan]) {
+    return { error: "Please contact support to downgrade your plan." };
+  }
 
   // If a schedule already exists, we use it, otherwise create a new one from the subscription
   let scheduleId = subscription.schedule as string;

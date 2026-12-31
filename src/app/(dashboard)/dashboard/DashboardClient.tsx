@@ -554,23 +554,32 @@ export function DashboardClient({
     deadlines: []
   };
 
-  const renderLockedOverlay = (featureName: string, description: string, targetPlan: "scholar" | "elite") => (
+  const renderLockedOverlay = (featureName: string, description: string, targetPlan: "starter" | "scholar" | "elite") => (
     <div className="absolute inset-0 z-20 bg-white/40 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
       <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-sm mb-3">
         <Lock className="w-5 h-5 text-slate-400" />
       </div>
       <h3 className="font-bold text-slate-800 text-sm mb-1">{featureName} is Locked</h3>
       <p className="text-xs text-slate-600 mb-4 font-medium">{description}</p>
-      <Button
-        onClick={() => {
-          if (targetPlan === 'elite') setShowEliteUpgradeModal(true);
-          else setShowScholarUpgradeModal(true);
-        }}
-        size="sm"
-        className="rounded-full bg-violet-600 hover:bg-violet-700 text-xs font-bold px-6 shadow-sm"
-      >
-        Upgrade to Unlock
-      </Button>
+      {plan === "sidekick" ? (
+        <Link
+          href="/pricing?upgrade=true"
+          className="inline-flex items-center justify-center rounded-full bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-6 h-8 shadow-sm transition-colors"
+        >
+          Upgrade
+        </Link>
+      ) : (
+        <Button
+          onClick={() => {
+            if (targetPlan === 'elite') setShowEliteUpgradeModal(true);
+            else setShowScholarUpgradeModal(true);
+          }}
+          size="sm"
+          className="rounded-full bg-violet-600 hover:bg-violet-700 text-xs font-bold px-6 shadow-sm"
+        >
+          Upgrade to Unlock
+        </Button>
+      )}
     </div>
   );
 
@@ -676,6 +685,7 @@ export function DashboardClient({
             {data.stats?.filter((s: any) => {
               if (s.label === "Essays Drafted" && !canAccessFeature(plan, 'essays')) return false;
               if (s.label === "Jobs Applied" && !canAccessFeature(plan, 'jobs')) return false;
+              if (s.label === "Colleges Saved" && !canAccessFeature(plan, 'colleges')) return false;
               return true;
             }).map((s: any, i: number) => {
               const Icon = iconMap[s.label] || Trophy;

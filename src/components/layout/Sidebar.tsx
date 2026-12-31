@@ -130,6 +130,8 @@ export default function Sidebar({ siteName = "Schoolari", progressData, plan }: 
     setUpgradeModal({ open: true, featureName: item.label, requiredPlan: required });
   };
 
+  const isAiLocked = !canAccessFeature(plan ?? null, "ai");
+
   return (
     <>
       <UpgradeFlowModal
@@ -185,32 +187,85 @@ export default function Sidebar({ siteName = "Schoolari", progressData, plan }: 
         )}>
 
           {/* Ask Schoolari AI Card */}
-          <Link
-            href="/ai"
-            onClick={() => setSelectedHref("/ai")}
-            title="Ask Schoolari AI"
-            className={cn(
-              "flex items-center justify-between rounded-[24px] bg-slate-200 border border-slate-100 hover:bg-slate-100 transition-colors group",
-              isSidebarCollapsed ? "w-12 h-12 justify-center rounded-2xl -ml-1" : "p-2",
-              selectedHref === "/ai" && "bg-slate-100 border-violet-200"
-            )}
-          >
-            <div className={cn("flex items-center", isSidebarCollapsed ? "justify-center" : "gap-3")}>
-              <div className="flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-gradient-to-br from-blue-600 to-violet-600 shadow-md relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-white/20 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" />
-                <Sparkles className="w-5 h-5 text-white relative z-10" />
+          {isAiLocked ? (
+            plan === "sidekick" ? (
+              <Link
+                href="/pricing?upgrade=true"
+                title="Ask Schoolari AI (Upgrade required)"
+                className={cn(
+                  "flex items-center justify-between rounded-[24px] bg-slate-100 border border-slate-200 hover:bg-amber-50 hover:border-amber-200 transition-colors group",
+                  isSidebarCollapsed ? "w-12 h-12 justify-center rounded-2xl -ml-1" : "p-2"
+                )}
+              >
+                <div className={cn("flex items-center", isSidebarCollapsed ? "justify-center" : "gap-3")}>
+                  <div className="flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-slate-300 relative overflow-hidden">
+                    <Sparkles className="w-5 h-5 text-white relative z-10" />
+                  </div>
+                  {!isSidebarCollapsed && (
+                    <div className="relative z-10 space-y-1 overflow-hidden">
+                      <p className="text-sm font-bold text-slate-500 group-hover:text-amber-700 leading-tight truncate">Ask {siteName} AI</p>
+                      <p className="text-[10px] font-medium text-slate-400 group-hover:text-amber-600 mt-0.5 leading-tight truncate">Upgrade to unlock</p>
+                    </div>
+                  )}
+                </div>
+                {!isSidebarCollapsed && (
+                  <Lock className="w-4 h-4 text-slate-300 group-hover:text-amber-500 transition-colors shrink-0 mr-1" />
+                )}
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openUpgradeModal({ label: `Ask ${siteName} AI`, icon: Sparkles, href: "/ai", feature: "ai" })}
+                title="Ask Schoolari AI (Upgrade required)"
+                className={cn(
+                  "w-full flex items-center justify-between rounded-[24px] bg-slate-100 border border-slate-200 hover:bg-amber-50 hover:border-amber-200 transition-colors group cursor-pointer",
+                  isSidebarCollapsed ? "w-12 h-12 justify-center rounded-2xl -ml-1" : "p-2"
+                )}
+              >
+                <div className={cn("flex items-center", isSidebarCollapsed ? "justify-center" : "gap-3")}>
+                  <div className="flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-slate-300 relative overflow-hidden">
+                    <Sparkles className="w-5 h-5 text-white relative z-10" />
+                  </div>
+                  {!isSidebarCollapsed && (
+                    <div className="relative z-10 space-y-1 overflow-hidden text-left">
+                      <p className="text-sm font-bold text-slate-500 group-hover:text-amber-700 leading-tight truncate">Ask {siteName} AI</p>
+                      <p className="text-[10px] font-medium text-slate-400 group-hover:text-amber-600 mt-0.5 leading-tight truncate">Upgrade to unlock</p>
+                    </div>
+                  )}
+                </div>
+                {!isSidebarCollapsed && (
+                  <Lock className="w-4 h-4 text-slate-300 group-hover:text-amber-500 transition-colors shrink-0 mr-1" />
+                )}
+              </button>
+            )
+          ) : (
+            <Link
+              href="/ai"
+              onClick={() => setSelectedHref("/ai")}
+              title="Ask Schoolari AI"
+              className={cn(
+                "flex items-center justify-between rounded-[24px] bg-slate-200 border border-slate-100 hover:bg-slate-100 transition-colors group",
+                isSidebarCollapsed ? "w-12 h-12 justify-center rounded-2xl -ml-1" : "p-2",
+                selectedHref === "/ai" && "bg-slate-100 border-violet-200"
+              )}
+            >
+              <div className={cn("flex items-center", isSidebarCollapsed ? "justify-center" : "gap-3")}>
+                <div className="flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-gradient-to-br from-blue-600 to-violet-600 shadow-md relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-white/20 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" />
+                  <Sparkles className="w-5 h-5 text-white relative z-10" />
+                </div>
+                {!isSidebarCollapsed && (
+                  <div className="relative z-10 space-y-1 overflow-hidden">
+                    <p className="text-sm font-bold text-violet-700 leading-tight truncate">Ask {siteName} AI</p>
+                    <p className="text-[10px] font-medium text-slate-400 mt-0.5 leading-tight truncate">Get personalized help</p>
+                  </div>
+                )}
               </div>
               {!isSidebarCollapsed && (
-                <div className="relative z-10 space-y-1 overflow-hidden">
-                  <p className="text-sm font-bold text-violet-700 leading-tight truncate">Ask {siteName} AI</p>
-                  <p className="text-[10px] font-medium text-slate-400 mt-0.5 leading-tight truncate">Get personalized help</p>
-                </div>
+                <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-slate-400 transition-colors shrink-0" />
               )}
-            </div>
-            {!isSidebarCollapsed && (
-              <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-slate-400 transition-colors shrink-0" />
-            )}
-          </Link>
+            </Link>
+          )}
 
           {NAV_GROUPS.map((group) => (
             <div key={group.label} className="space-y-1">
@@ -227,8 +282,33 @@ export default function Sidebar({ siteName = "Schoolari", progressData, plan }: 
                   : false;
                 const isDisabled = item.disabled === true;
 
-                // Locked by plan → show lock icon, intercept click to open modal
+                // Locked by plan → show lock icon, link to /pricing for Sidekick or open modal for other plans
                 if (isPlanLocked) {
+                  if (plan === "sidekick") {
+                    return (
+                      <Link
+                        key={item.href}
+                        href="/pricing?upgrade=true"
+                        title={isSidebarCollapsed ? `${item.label} (Upgrade required)` : undefined}
+                        className={cn(
+                          "w-full flex items-center rounded-xl text-sm font-semibold transition-all group text-slate-400 hover:bg-amber-50 hover:text-amber-700",
+                          isSidebarCollapsed ? "w-10 h-10 justify-center p-0" : "gap-3 px-3 py-2.5"
+                        )}
+                      >
+                        <item.icon
+                          className={cn(
+                            "w-5 h-5 shrink-0 text-slate-300 group-hover:text-amber-500 transition-colors"
+                          )}
+                        />
+                        {!isSidebarCollapsed && (
+                          <>
+                            <span className="flex-1 truncate text-left">{item.label}</span>
+                            <Lock className="w-3.5 h-3.5 text-slate-300 group-hover:text-amber-400 shrink-0" />
+                          </>
+                        )}
+                      </Link>
+                    );
+                  }
                   return (
                     <button
                       key={item.href}

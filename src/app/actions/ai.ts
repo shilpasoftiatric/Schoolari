@@ -2,8 +2,10 @@
 
 import { callAI } from "@/lib/ai";
 import { enforceAiLimit } from "@/lib/ai-limits";
+import { requireFeatureAccess } from "@/lib/subscription-server";
 
 export async function generateBrainstorm(topic: string) {
+  await requireFeatureAccess("essays");
   const systemPrompt = `You are an expert college admissions and scholarship counselor. 
 Provide a brainstorm consisting of:
 1. 3 unique angles or ideas to approach this topic.
@@ -29,6 +31,7 @@ Format the output nicely using Markdown. Be encouraging and concise.`;
 }
 
 export async function reviewEssay(content: string) {
+  await requireFeatureAccess("essays");
   const systemPrompt = `You are an expert college admissions essay editor. 
 Review the draft essay and provide actionable feedback. Focus on:
 1. Grammar and spelling corrections.
@@ -61,6 +64,7 @@ ${content}
 }
 
 export async function optimizeResumeBullet(description: string) {
+  await requireFeatureAccess("resume");
   const systemPrompt = `You are a professional resume writer and career coach.
 Your job is to rewrite a student's plain, basic work or extracurricular activity description into professional, high-impact resume bullets.
 Rules:
@@ -92,6 +96,7 @@ export async function generateFirstDraftEssay(data: {
   wordLimit?: string;
   answers: Record<string, string>;
 }) {
+  await requireFeatureAccess("essays");
   const systemPrompt = `You are an expert college admissions essay coach.
 Your task is to synthesize a student's raw interview answers into a structured, highly compelling essay draft.
 STRICT GUIDELINES:
@@ -128,6 +133,7 @@ ${Object.entries(data.answers)
 }
 
 export async function refineEssayDraft(content: string, instruction: string) {
+  await requireFeatureAccess("essays");
   const systemPrompt = `You are a skilled essay editor.
 Refine the provided essay draft based strictly on the student's specific instruction.
 Rules:
@@ -159,6 +165,7 @@ ${content}
 }
 
 export async function improveEssayDraft(content: string) {
+  await requireFeatureAccess("essays");
   const systemPrompt = `You are an expert copyeditor for college and scholarship essays.
 Polish the provided essay draft for grammar, spelling, clarity, flow, and sentence variety.
 Rules:

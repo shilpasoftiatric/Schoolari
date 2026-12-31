@@ -7,6 +7,10 @@ import { PhoneInput } from "@/components/ui/input";
 import { useSearchParams } from "next/navigation";
 import Swal from "@/lib/swal";
 import { validateDiscountCode, claimDiscountPlan } from "@/app/actions/discount";
+import { UpgradeFlowModal } from "@/components/ui/UpgradeFlowModal";
+import type { SubscriptionPlan } from "@/lib/subscription";
+
+const SIDEKICK_PRICE_ID = process.env.NEXT_PUBLIC_STRIPE_PRICE_SIDEKICK;
 
 const TIERS = [
   {
@@ -56,11 +60,16 @@ const TIERS = [
 export default function PricingClient({
   hasHadTrial,
   isAlreadyDiscountUser = false,
+  currentPlan = null,
+  hasActiveSubscription = false,
 }: {
   hasHadTrial: boolean;
   isAlreadyDiscountUser?: boolean;
+  currentPlan?: SubscriptionPlan;
+  hasActiveSubscription?: boolean;
 }) {
   const [loadingPriceId, setLoadingPriceId] = useState<string | null>(null);
+  const [upgradeTargetPlan, setUpgradeTargetPlan] = useState<NonNullable<SubscriptionPlan> | null>(null);
   const searchParams = useSearchParams();
 
   // Discount Code & Referral modal states
@@ -104,6 +113,40 @@ export default function PricingClient({
       });
       return;
     }
+
+    // Prevent double-billing if the user already has an active Stripe subscription
+    if (hasActiveSubscription) {
+      const targetPlan: NonNullable<SubscriptionPlan> | null =
+        priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_ELITE ? "elite" :
+        priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_SCHOLAR ? "scholar" :
+        priceId === process.env.NEXT_PUBLIC_STRIPE_PRICE_STARTER ? "starter" :
+        priceId === SIDEKICK_PRICE_ID ? "sidekick" :
+        null;
+
+      if (targetPlan && targetPlan === currentPlan) {
+        return;
+      }
+
+      const PLAN_RANK: Record<NonNullable<SubscriptionPlan>, number> = {
+        sidekick: 1,
+        starter: 2,
+        scholar: 3,
+        elite: 4,
+      };
+      if (targetPlan && currentPlan && PLAN_RANK[targetPlan] > PLAN_RANK[currentPlan]) {
+        setUpgradeTargetPlan(targetPlan);
+        return;
+      }
+
+      Swal.fire({
+        title: "Active Subscription Found",
+        text: "You already have an active Schoolari subscription. Please manage your plan from your profile or contact support to change tiers.",
+        icon: "info",
+        confirmButtonColor: "#4f46e5",
+      });
+      return;
+    }
+
     setLoadingPriceId(priceId);
     try {
       const response = await fetch("/api/stripe/checkout", {
@@ -332,6 +375,53 @@ export default function PricingClient({
           );
         })}
       </div>
+
+      {/* Scholarship Sidekick ($10/mo) — slim, lighter full-width strip below main cards */}
+      <div className="mt-8 w-full rounded-2xl border border-slate-200/80 bg-slate-50/90 px-6 py-4 sm:px-8 sm:py-5 shadow-xs">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="text-left space-y-1">
+            <h3 className="text-base sm:text-lg font-bold text-slate-800">
+              Not ready for the full platform?
+            </h3>
+            <p className="text-sm text-slate-600">
+              The Scholarship Sidekick, $10/month: save scholarships, track every deadline, and get reminders before they&apos;re due.
+            </p>
+          </div>
+          <div className="flex flex-col items-start md:items-center shrink-0">
+            {currentPlan === "sidekick" && hasActiveSubscription ? (
+              <Button
+                type="button"
+                disabled
+                className="w-full md:w-auto h-11 px-6 rounded-xl text-sm font-semibold bg-slate-200 text-slate-600 cursor-default"
+              >
+                Current Plan
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                onClick={() => handleSubscribe(SIDEKICK_PRICE_ID)}
+                disabled={Boolean(SIDEKICK_PRICE_ID && loadingPriceId === SIDEKICK_PRICE_ID)}
+                className="w-full md:w-auto h-11 px-6 rounded-xl text-sm font-semibold bg-slate-700 hover:bg-slate-800 text-white shadow-xs transition-all duration-200 active:scale-95 cursor-pointer"
+              >
+                {SIDEKICK_PRICE_ID && loadingPriceId === SIDEKICK_PRICE_ID ? "Redirecting..." : "Choose the $10 plan"}
+              </Button>
+            )}
+            <p className="mt-1.5 text-xs text-slate-500">
+              Start today. Cancel anytime.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Upgrade modal for already-subscribed users choosing a higher plan */}
+      {upgradeTargetPlan && (
+        <UpgradeFlowModal
+          isOpen={Boolean(upgradeTargetPlan)}
+          onClose={() => setUpgradeTargetPlan(null)}
+          targetPlan={upgradeTargetPlan}
+          currentPlan={currentPlan}
+        />
+      )}
 
       {/* Discount Code & Referral Form Modal Dialog */}
       {isDiscountModalOpen && (

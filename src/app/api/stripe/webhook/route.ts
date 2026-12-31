@@ -215,6 +215,12 @@ export async function POST(req: NextRequest) {
           .eq("stripe_subscription_id", subscriptionId)
           .select();
 
+        const subPriceId = subscription.items.data[0]?.price?.id;
+        const isTrialConversion =
+          invoice.billing_reason !== "subscription_create" &&
+          Boolean(subscription.trial_end) &&
+          getPlanFromPriceId(subPriceId) !== "sidekick";
+
         if (payerProfiles) {
           for (const payer of payerProfiles) {
             await mirrorStripeSubscription(payer.id, { subscription_status: "active" });
@@ -223,7 +229,7 @@ export async function POST(req: NextRequest) {
             const first = payer.first_name || payer.student_first_name || payer.parent_first_name || "Student";
             const pAny = payer as any;
 
-            if (email && !pAny?.trial_day7_email_sent) {
+            if (isTrialConversion && email && !pAny?.trial_day7_email_sent) {
               console.log(`[Trial Lifecycle] invoice.payment_succeeded — sending Day 7 email to ${email}`);
               await sendTrialDay7ConvertedEmail(email, first).catch(console.error);
               await adminClient.from("profiles").update({ trial_day7_email_sent: true }).eq("id", payer.id);

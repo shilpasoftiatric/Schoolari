@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { X, CheckCircle2, ArrowRight, Loader2, CalendarClock, Zap, Star, Crown } from "lucide-react";
+import { X, CheckCircle2, ArrowRight, Loader2, CalendarClock, Zap, Star, Crown, BookmarkCheck } from "lucide-react";
 import { getUpgradePreview, upgradeSubscriptionPlan, scheduleSubscriptionUpgrade } from "@/app/actions/subscription";
 import { PLAN_INFO, type SubscriptionPlan } from "@/lib/subscription";
 
@@ -15,12 +15,14 @@ interface UpgradeFlowModalProps {
 }
 
 const PLAN_ICON: Record<NonNullable<SubscriptionPlan>, React.ElementType> = {
+  sidekick: BookmarkCheck,
   starter: Zap,
   scholar: Star,
   elite: Crown,
 };
 
 const PLAN_COLOR: Record<NonNullable<SubscriptionPlan>, { bg: string; text: string; ring: string }> = {
+  sidekick: { bg: "from-slate-600 to-slate-700", text: "text-slate-600", ring: "ring-slate-200" },
   starter: { bg: "from-blue-600 to-indigo-600", text: "text-blue-600", ring: "ring-blue-200" },
   scholar: { bg: "from-violet-600 to-purple-600", text: "text-violet-600", ring: "ring-violet-200" },
   elite: { bg: "from-amber-500 to-orange-500", text: "text-amber-600", ring: "ring-amber-200" },
@@ -58,6 +60,7 @@ export function UpgradeFlowModal({
       setError(null);
       try {
         let priceId = "";
+        if (targetPlan === "sidekick") priceId = process.env.NEXT_PUBLIC_STRIPE_PRICE_SIDEKICK!;
         if (targetPlan === "starter") priceId = process.env.NEXT_PUBLIC_STRIPE_PRICE_STARTER!;
         if (targetPlan === "scholar") priceId = process.env.NEXT_PUBLIC_STRIPE_PRICE_SCHOLAR!;
         if (targetPlan === "elite") priceId = process.env.NEXT_PUBLIC_STRIPE_PRICE_ELITE!;
@@ -95,6 +98,7 @@ export function UpgradeFlowModal({
     setError(null);
     try {
       let priceId = "";
+      if (targetPlan === "sidekick") priceId = process.env.NEXT_PUBLIC_STRIPE_PRICE_SIDEKICK!;
       if (targetPlan === "starter") priceId = process.env.NEXT_PUBLIC_STRIPE_PRICE_STARTER!;
       if (targetPlan === "scholar") priceId = process.env.NEXT_PUBLIC_STRIPE_PRICE_SCHOLAR!;
       if (targetPlan === "elite") priceId = process.env.NEXT_PUBLIC_STRIPE_PRICE_ELITE!;
@@ -130,6 +134,7 @@ export function UpgradeFlowModal({
     setError(null);
     try {
       let priceId = "";
+      if (targetPlan === "sidekick") priceId = process.env.NEXT_PUBLIC_STRIPE_PRICE_SIDEKICK!;
       if (targetPlan === "starter") priceId = process.env.NEXT_PUBLIC_STRIPE_PRICE_STARTER!;
       if (targetPlan === "scholar") priceId = process.env.NEXT_PUBLIC_STRIPE_PRICE_SCHOLAR!;
       if (targetPlan === "elite") priceId = process.env.NEXT_PUBLIC_STRIPE_PRICE_ELITE!;

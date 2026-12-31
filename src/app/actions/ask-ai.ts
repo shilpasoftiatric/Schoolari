@@ -50,6 +50,9 @@ export async function getAIChatSessions(): Promise<AIChatSession[]> {
 
     if (!user) return [];
 
+    const { requireFeatureAccess } = await import("@/lib/subscription-server");
+    await requireFeatureAccess("ai");
+
     const { masterId } = await getStudentDashboardData(user.id);
     const supabaseAdmin = await createAdminClient();
 
@@ -87,6 +90,9 @@ export async function createAIChatSession(title: string): Promise<AIChatSession 
     } = await supabase.auth.getUser();
 
     if (!user) return null;
+
+    const { requireFeatureAccess } = await import("@/lib/subscription-server");
+    await requireFeatureAccess("ai");
 
     const { masterId } = await getStudentDashboardData(user.id);
     const supabaseAdmin = await createAdminClient();
@@ -131,6 +137,9 @@ export async function deleteAIChatSession(sessionId: string): Promise<{ success:
 
     if (!user) return { success: false, error: "Not authenticated" };
 
+    const { requireFeatureAccess } = await import("@/lib/subscription-server");
+    await requireFeatureAccess("ai");
+
     const { masterId } = await getStudentDashboardData(user.id);
     const supabaseAdmin = await createAdminClient();
 
@@ -171,6 +180,9 @@ export async function getAIChatHistory(sessionId?: string): Promise<SavedAIMessa
     } = await supabase.auth.getUser();
 
     if (!user) return [];
+
+    const { requireFeatureAccess } = await import("@/lib/subscription-server");
+    await requireFeatureAccess("ai");
 
     const { masterId } = await getStudentDashboardData(user.id);
     const supabaseAdmin = await createAdminClient();
@@ -215,6 +227,9 @@ export async function clearAIChatHistory(): Promise<{ success: boolean; error?: 
     } = await supabase.auth.getUser();
 
     if (!user) return { success: false, error: "Not authenticated" };
+
+    const { requireFeatureAccess } = await import("@/lib/subscription-server");
+    await requireFeatureAccess("ai");
 
     const { masterId } = await getStudentDashboardData(user.id);
     const supabaseAdmin = await createAdminClient();
@@ -533,6 +548,8 @@ export async function askSchoolariAI(
     }
 
     const { masterId } = await getStudentDashboardData(user.id);
+    const { requireFeatureAccess } = await import("@/lib/subscription-server");
+    await requireFeatureAccess("ai");
     const { enforceAiLimit } = await import("@/lib/ai-limits");
     await enforceAiLimit("ask_ai", masterId);
 
@@ -585,6 +602,9 @@ export async function checkChatbotLimitAction(): Promise<{ isOverBudget: boolean
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { isOverBudget: false, limitReached: false, resetDate: "" };
+
+    const { requireFeatureAccess } = await import("@/lib/subscription-server");
+    await requireFeatureAccess("ai");
 
     const { getUserAiUsage } = await import("@/lib/ai-limits");
     const usageInfo = await getUserAiUsage(user.id);

@@ -55,7 +55,7 @@ export default async function TrackerPage() {
 
       <TrackerDashboard 
         initialApplications={applications || []} 
-        plan={plan || (profile as any)?.subscription_tier || 'starter'} 
+        plan={plan || undefined} 
       />
     </div>
   );

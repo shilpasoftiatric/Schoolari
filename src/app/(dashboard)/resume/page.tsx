@@ -21,6 +21,7 @@ export default async function ResumeBuilderPage() {
       <LockedFeaturePage
         featureName="Resume Builder"
         requiredPlan="scholar"
+        currentPlan={plan}
         description="Build a professional resume with AI-powered STAR bullet optimization and live ATS scoring — available on the Scholar plan."
       />
     );

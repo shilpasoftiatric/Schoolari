@@ -15,6 +15,7 @@ export default async function IncomePage() {
       <LockedFeaturePage
         featureName="Earn While You Learn"
         requiredPlan="scholar"
+        currentPlan={plan}
         description="Watch expert videos, build valuable skills, and unlock income opportunities — available on the Scholar plan."
       />
     );

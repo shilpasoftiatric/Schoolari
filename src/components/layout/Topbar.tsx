@@ -4,7 +4,7 @@ import { LogOut } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import MobileNav from "./MobileNav";
 import NotificationsDropdown from "./NotificationsDropdown";
-import { getPlanFromPriceId } from "@/lib/subscription";
+import { resolveUserPlan } from "@/lib/subscription";
 import { getStudentDashboardData } from "@/services/data-fetcher";
 
 export default async function Topbar() {
@@ -63,7 +63,7 @@ export default async function Topbar() {
   }
 
   const initial = displayName.charAt(0).toUpperCase();
-  const plan = getPlanFromPriceId(userProfile?.stripe_price_id ?? masterProfile?.stripe_price_id ?? null);
+  const plan = resolveUserPlan(userProfile ?? masterProfile);
 
   return (
     <header className="sticky top-0 z-20 flex items-center justify-between h-16 px-4 sm:px-6 bg-white border-b border-border shrink-0 print:hidden">

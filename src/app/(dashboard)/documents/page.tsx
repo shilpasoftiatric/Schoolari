@@ -2,12 +2,26 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { DocumentsVault } from "./DocumentsVault";
 import { FolderOpen } from "lucide-react";
+import { getUserPlan, canAccessFeature } from "@/lib/subscription-server";
+import { LockedFeaturePage } from "@/components/ui/LockedFeaturePage";
 
 export const metadata = {
   title: "Documents Vault",
 };
 
 export default async function DocumentsPage() {
+  const plan = await getUserPlan();
+  if (!canAccessFeature(plan, "documents")) {
+    return (
+      <LockedFeaturePage
+        featureName="Document Vault"
+        requiredPlan="starter"
+        currentPlan={plan}
+        description="Upload and organize transcripts, report cards, recommendation letters, and resumes — available on Starter and higher plans."
+      />
+    );
+  }
+
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 

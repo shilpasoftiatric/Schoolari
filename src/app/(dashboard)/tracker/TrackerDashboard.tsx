@@ -87,7 +87,13 @@ export function TrackerDashboard({ initialApplications, plan = 'starter' }: { in
     if (hasItems) return true;
 
     // Core tracker categories
-    if (c.id === "scholarship" || c.id === "college" || c.id === "job") return true;
+    if (c.id === "scholarship") return true;
+
+    // College tab gated by feature access
+    if (c.id === "college" && !canAccessFeature(plan as SubscriptionPlan, "colleges")) return false;
+
+    // Jobs tab gated by feature access
+    if (c.id === "job" && !canAccessFeature(plan as SubscriptionPlan, "jobs")) return false;
 
     // Essays tab gated by feature access
     if (c.id === "essay" && !canAccessFeature(plan as SubscriptionPlan, "essays")) return false;

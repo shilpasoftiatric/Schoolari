@@ -18,6 +18,7 @@ export default async function JobsPage() {
       <LockedFeaturePage
         featureName="Jobs & Internships"
         requiredPlan="scholar"
+        currentPlan={plan}
         description="Discover AI-personalized job and internship opportunities matched to your major and career interests — available on the Scholar plan."
       />
     );
